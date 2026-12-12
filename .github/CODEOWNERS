@@ -1,2 +1,10 @@
-# Every change needs a review from the maintainer before it reaches main.
+# Every change needs a review from the maintainer before it reaches main
+# (enforced by the "Protect main" ruleset: code owner review required).
 * @nogarasimone
+
+# CI, release and repository automation: explicitly owner-only.
+/.github/ @nogarasimone
+/.github/workflows/ @nogarasimone
+/.github/CODEOWNERS @nogarasimone
+/packaging/ @nogarasimone
+/install.sh @nogarasimone
