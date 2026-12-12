@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright © 2026 Simone Nogara (Intarmour®)
 //! "Start at login" through the XDG autostart directory.
 
 use std::path::PathBuf;
@@ -13,7 +15,9 @@ fn path() -> PathBuf {
 }
 
 pub fn enabled() -> bool {
-    std::fs::read_to_string(path()).map(|s| !s.contains("Hidden=true")).unwrap_or(false)
+    std::fs::read_to_string(path())
+        .map(|s| !s.contains("Hidden=true"))
+        .unwrap_or(false)
 }
 
 /// The command to launch: the AppImage itself when running from one.

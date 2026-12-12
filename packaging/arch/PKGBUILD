@@ -6,15 +6,15 @@ pkgrel=1
 pkgdesc="Warmer screen colours at sunset (f.lux alternative)"
 arch=('x86_64')
 url="https://get-tramonto.app"
-license=('LicenseRef-Proprietary')
+license=('GPL-3.0-or-later')
 provides=('tramonto')
 conflicts=('tramonto')
 optdepends=('xdg-utils: open settings and website from the tray menu')
-source=("https://get-tramonto.app/dl/linux/${pkgver}/tramonto-${pkgver}-linux-x64.tar.gz")
+source=("https://github.com/nogarasimone/tramonto-linux/releases/download/v${pkgver}/tramonto-${pkgver}-linux-x64.tar.gz")
 sha256sums=('SKIP')  # set from SHA256SUMS at release time
 
 package() {
   cd "tramonto-${pkgver}-linux-x64"
   cp -a usr "${pkgdir}/"
-  install -Dm644 usr/share/doc/tramonto/copyright "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
+  install -Dm644 usr/share/doc/tramonto/NOTICE.md "${pkgdir}/usr/share/licenses/${pkgname}/NOTICE.md"
 }

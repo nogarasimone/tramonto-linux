@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright © 2026 Simone Nogara (Intarmour®)
 //! KDE Plasma (X11 and Wayland): KWin's Night Light, set to "constant" mode, with
 //! Tramonto moving its temperature. KWin does not let other clients set gamma on Wayland.
 //! Settings live in kwinrc [NightColor]; KWin reloads them on org.kde.KWin.reconfigure.
@@ -30,14 +32,22 @@ impl Kde {
         if !has_cmd("dbus-send") && !has_cmd("qdbus6") && !has_cmd("qdbus") {
             return Err("KDE: dbus-send not found".into());
         }
-        let mut k = Kde { write_cmd, read_cmd, original: BTreeMap::new(), target: None };
+        let mut k = Kde {
+            write_cmd,
+            read_cmd,
+            original: BTreeMap::new(),
+            target: None,
+        };
         k.original = match saved::load(SAVE) {
             Some(m) => m,
             None => {
                 let mut m = BTreeMap::new();
                 for key in KEYS {
                     let v = k.read(key)?;
-                    m.insert(key.to_string(), if v.is_empty() { UNSET.to_string() } else { v });
+                    m.insert(
+                        key.to_string(),
+                        if v.is_empty() { UNSET.to_string() } else { v },
+                    );
                 }
                 saved::store(SAVE, &m);
                 m
@@ -47,22 +57,54 @@ impl Kde {
     }
 
     fn read(&self, key: &str) -> Result<String, String> {
-        run(self.read_cmd, &["--file", "kwinrc", "--group", "NightColor", "--key", key])
+        run(
+            self.read_cmd,
+            &["--file", "kwinrc", "--group", "NightColor", "--key", key],
+        )
     }
 
     fn write_key(&self, key: &str, value: &str) -> Result<(), String> {
         if value == UNSET {
-            return run(self.write_cmd, &["--file", "kwinrc", "--group", "NightColor", "--key", key, "--delete"])
-                .map(|_| ());
+            return run(
+                self.write_cmd,
+                &[
+                    "--file",
+                    "kwinrc",
+                    "--group",
+                    "NightColor",
+                    "--key",
+                    key,
+                    "--delete",
+                ],
+            )
+            .map(|_| ());
         }
-        run(self.write_cmd, &["--file", "kwinrc", "--group", "NightColor", "--key", key, value]).map(|_| ())
+        run(
+            self.write_cmd,
+            &[
+                "--file",
+                "kwinrc",
+                "--group",
+                "NightColor",
+                "--key",
+                key,
+                value,
+            ],
+        )
+        .map(|_| ())
     }
 
     fn reconfigure(&self) -> Result<(), String> {
         if has_cmd("dbus-send") {
             run(
                 "dbus-send",
-                &["--session", "--type=method_call", "--dest=org.kde.KWin", "/KWin", "org.kde.KWin.reconfigure"],
+                &[
+                    "--session",
+                    "--type=method_call",
+                    "--dest=org.kde.KWin",
+                    "/KWin",
+                    "org.kde.KWin.reconfigure",
+                ],
             )
             .map(|_| ())
         } else {
@@ -90,7 +132,11 @@ impl Backend for Kde {
     }
 
     fn apply(&mut self, kelvin: f64, force: bool) -> Result<(), String> {
-        let want = if kelvin >= 6450.0 { None } else { Some(kelvin.round().max(1000.0) as u32) };
+        let want = if kelvin >= 6450.0 {
+            None
+        } else {
+            Some(kelvin.round().max(1000.0) as u32)
+        };
         // Every write makes KWin reload its configuration: skip steps nobody can see.
         let changed = match (self.target, want) {
             (Some(a), Some(b)) => a.abs_diff(b) >= 50,
@@ -110,7 +156,11 @@ impl Backend for Kde {
             Some(k) => {
                 active
                     && self.read("Mode")? == "Constant"
-                    && self.read("NightTemperature")?.parse::<u32>().map(|t| t.abs_diff(k) < 50).unwrap_or(false)
+                    && self
+                        .read("NightTemperature")?
+                        .parse::<u32>()
+                        .map(|t| t.abs_diff(k) < 50)
+                        .unwrap_or(false)
             }
         };
         if ok {

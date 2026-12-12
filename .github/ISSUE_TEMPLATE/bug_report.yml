@@ -1,0 +1,68 @@
+name: Bug report
+description: Something does not work (colours, tray icon, schedule, packages…)
+labels: ["bug", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time! Security problems: please email security@intarmour.com instead of opening an issue.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you expect, and what did you see instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Start Tramonto
+        2. Open the tray menu and choose…
+        3. …
+  - type: textarea
+    id: doctor
+    attributes:
+      label: Output of `tramonto doctor`
+      description: Run it in a terminal and paste the whole output. It shows your desktop, session type and which colour control Tramonto uses.
+      render: text
+    validations:
+      required: true
+  - type: dropdown
+    id: desktop
+    attributes:
+      label: Desktop
+      options: [GNOME, KDE Plasma, Cinnamon, Xfce, MATE, Budgie, Sway, Hyprland, Other]
+    validations:
+      required: true
+  - type: dropdown
+    id: session
+    attributes:
+      label: Session
+      options: [Wayland, X11, Not sure]
+    validations:
+      required: true
+  - type: input
+    id: distro
+    attributes:
+      label: Distribution and version
+      placeholder: Ubuntu 24.04, Fedora 43, Arch…
+    validations:
+      required: true
+  - type: dropdown
+    id: install
+    attributes:
+      label: How did you install Tramonto?
+      options: [".deb", ".rpm", AppImage, install.sh, AUR, Built from source]
+  - type: input
+    id: version
+    attributes:
+      label: Tramonto version
+      description: "`tramonto --version`"
+  - type: textarea
+    id: logs
+    attributes:
+      label: Messages in the terminal
+      description: Quit Tramonto, start it with `tramonto` from a terminal, reproduce the problem and paste what it prints.
+      render: text

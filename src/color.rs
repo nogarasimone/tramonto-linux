@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright © 2026 Simone Nogara (Intarmour®)
 //! Colour maths, ported from the macOS app (ColorMath.swift).
 
 /// Per-channel multipliers (0..=1) applied to the display gamma curve.
@@ -9,7 +11,11 @@ pub struct Rgb {
 }
 
 impl Rgb {
-    pub const WHITE: Rgb = Rgb { r: 1.0, g: 1.0, b: 1.0 };
+    pub const WHITE: Rgb = Rgb {
+        r: 1.0,
+        g: 1.0,
+        b: 1.0,
+    };
 }
 
 pub const NEUTRAL_K: f64 = 6500.0;
@@ -34,7 +40,11 @@ pub fn raw_rgb(kelvin: f64) -> Rgb {
         138.5177312231 * (t - 10.0).ln() - 305.0447927307
     };
     let c = |v: f64| v.clamp(0.0, 255.0) / 255.0;
-    Rgb { r: c(r), g: c(g), b: c(b) }
+    Rgb {
+        r: c(r),
+        g: c(g),
+        b: c(b),
+    }
 }
 
 /// Normalised multipliers: 6500 K = no change.
@@ -94,7 +104,10 @@ mod tests {
         assert!((interpolate_kelvin(6500.0, 3400.0, 0.0) - 6500.0).abs() < 1e-6);
         assert!((interpolate_kelvin(6500.0, 3400.0, 1.0) - 3400.0).abs() < 1e-6);
         let mid = interpolate_kelvin(6500.0, 3400.0, 0.5);
-        assert!(mid > 3400.0 && mid < 4950.0, "mired midpoint is below the linear midpoint");
+        assert!(
+            mid > 3400.0 && mid < 4950.0,
+            "mired midpoint is below the linear midpoint"
+        );
     }
 
     #[test]

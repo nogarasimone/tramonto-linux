@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright © 2026 Simone Nogara (Intarmour®)
 //! Local control socket: `tramonto warmer`, `tramonto pause 60`… talk to the running app.
 //! Bind these commands to keyboard shortcuts in your desktop's settings.
 
@@ -11,7 +13,10 @@ use std::time::Duration;
 use crate::engine::{Cmd, Msg};
 
 pub fn socket_path() -> PathBuf {
-    match std::env::var_os("XDG_RUNTIME_DIR").map(PathBuf::from).filter(|p| p.is_absolute()) {
+    match std::env::var_os("XDG_RUNTIME_DIR")
+        .map(PathBuf::from)
+        .filter(|p| p.is_absolute())
+    {
         Some(d) => d.join("tramonto.sock"),
         None => PathBuf::from(format!("/tmp/tramonto-{}.sock", unsafe { libc::getuid() })),
     }
@@ -28,7 +33,12 @@ pub fn parse(words: &[String]) -> Result<Cmd, String> {
         ["reset"] => Cmd::ResetOffset,
         ["pause"] => Cmd::Pause(3600),
         ["pause", "sunrise"] => Cmd::PauseUntilSunrise,
-        ["pause", m] => Cmd::Pause(m.parse::<u64>().map_err(|_| format!("pause: minutes expected, got {m}"))?.max(1) * 60),
+        ["pause", m] => Cmd::Pause(
+            m.parse::<u64>()
+                .map_err(|_| format!("pause: minutes expected, got {m}"))?
+                .max(1)
+                * 60,
+        ),
         ["resume"] => Cmd::Resume,
         ["status"] => Cmd::Status,
         ["quit"] => Cmd::Quit,
@@ -42,7 +52,9 @@ pub fn send(line: &str) -> Result<String, Option<String>> {
     s.set_read_timeout(Some(Duration::from_secs(5))).ok();
     writeln!(s, "{line}").map_err(|e| Some(e.to_string()))?;
     let mut reply = String::new();
-    BufReader::new(s).read_line(&mut reply).map_err(|e| Some(e.to_string()))?;
+    BufReader::new(s)
+        .read_line(&mut reply)
+        .map_err(|e| Some(e.to_string()))?;
     Ok(reply.trim().to_string())
 }
 
@@ -69,7 +81,8 @@ pub fn serve(tx: Sender<Msg>) -> std::io::Result<()> {
                     if tx.send(Msg::Cmd(cmd, Some(rtx))).is_err() {
                         break;
                     }
-                    rrx.recv_timeout(Duration::from_secs(4)).unwrap_or_else(|_| "timeout".into())
+                    rrx.recv_timeout(Duration::from_secs(4))
+                        .unwrap_or_else(|_| "timeout".into())
                 }
                 Err(e) => format!("error: {e}"),
             };

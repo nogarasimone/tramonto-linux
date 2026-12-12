@@ -1,0 +1,23 @@
+name: Desktop not supported
+description: Tramonto does not change the colours on my desktop or compositor
+labels: ["desktop-support", "needs-triage"]
+body:
+  - type: textarea
+    id: doctor
+    attributes:
+      label: Output of `tramonto doctor`
+      render: text
+    validations:
+      required: true
+  - type: input
+    id: desktop
+    attributes:
+      label: Desktop or compositor, with version
+      placeholder: COSMIC 1.0, niri 25.08, Deepin 23…
+    validations:
+      required: true
+  - type: textarea
+    id: other
+    attributes:
+      label: Does any other tool work there?
+      description: For example the desktop's own night light, gammastep, wlsunset, redshift.

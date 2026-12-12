@@ -5,7 +5,7 @@
   <summary>Warmer screen colours at sunset</summary>
   <developer id="com.intarmour"><name>Intarmour®</name></developer>
   <metadata_license>CC0-1.0</metadata_license>
-  <project_license>LicenseRef-proprietary</project_license>
+  <project_license>GPL-3.0-or-later</project_license>
   <description>
     <p>Tramonto™ warms your screen colours at sunset and brings them back at sunrise, with a gentle transition and a deeper tint late at night. An alternative to f.lux and Redshift.</p>
     <p>Works on GNOME, KDE Plasma, Sway, Hyprland and any X11 desktop, on X11 and Wayland.</p>
