@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>com.intarmour.tramonto</id>
+  <name>Tramonto</name>
+  <summary>Warmer screen colours at sunset</summary>
+  <developer id="com.intarmour"><name>Intarmour®</name></developer>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>LicenseRef-proprietary</project_license>
+  <description>
+    <p>Tramonto™ warms your screen colours at sunset and brings them back at sunrise, with a gentle transition and a deeper tint late at night. An alternative to f.lux and Redshift.</p>
+    <p>Works on GNOME, KDE Plasma, Sway, Hyprland and any X11 desktop, on X11 and Wayland.</p>
+  </description>
+  <launchable type="desktop-id">tramonto.desktop</launchable>
+  <url type="homepage">https://get-tramonto.app</url>
+  <url type="contact">mailto:support@intarmour.com</url>
+  <categories><category>Utility</category></categories>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <!-- RELEASES -->
+  </releases>
+</component>

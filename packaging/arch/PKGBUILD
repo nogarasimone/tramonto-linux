@@ -1,0 +1,20 @@
+# Maintainer: Intarmour <support@intarmour.com>
+# PKGBUILD for Arch Linux / Manjaro / EndeavourOS (also suitable for the AUR as tramonto-bin).
+pkgname=tramonto-bin
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Warmer screen colours at sunset (f.lux alternative)"
+arch=('x86_64')
+url="https://get-tramonto.app"
+license=('LicenseRef-Proprietary')
+provides=('tramonto')
+conflicts=('tramonto')
+optdepends=('xdg-utils: open settings and website from the tray menu')
+source=("https://get-tramonto.app/dl/linux/${pkgver}/tramonto-${pkgver}-linux-x64.tar.gz")
+sha256sums=('SKIP')  # set from SHA256SUMS at release time
+
+package() {
+  cd "tramonto-${pkgver}-linux-x64"
+  cp -a usr "${pkgdir}/"
+  install -Dm644 usr/share/doc/tramonto/copyright "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
+}

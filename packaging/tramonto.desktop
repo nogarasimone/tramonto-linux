@@ -1,0 +1,17 @@
+[Desktop Entry]
+Type=Application
+Name=Tramonto
+GenericName=Warm screen
+GenericName[it]=Schermo caldo
+Comment=Warmer screen colours at sunset, f.lux alternative
+Comment[it]=Colori dello schermo più caldi al tramonto
+Comment[de]=Wärmere Bildschirmfarben bei Sonnenuntergang
+Comment[fr]=Des couleurs d'écran plus chaudes au coucher du soleil
+Comment[es]=Colores de pantalla más cálidos al atardecer
+Comment[pt]=Cores do ecrã mais quentes ao pôr do sol
+Exec=tramonto
+Icon=tramonto
+Terminal=false
+Categories=Utility;
+Keywords=night;light;blue;f.lux;redshift;temperature;sunset;eye;
+StartupNotify=false
