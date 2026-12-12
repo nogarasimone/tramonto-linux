@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright © 2026 Simone Nogara (Intarmour®)
 //! Day/evening/late-night schedule, ported from Schedule.swift.
 
 use chrono::{DateTime, Datelike, Duration, NaiveDate, Offset, TimeZone};
@@ -77,7 +79,12 @@ fn noon_offset_hours<Tz: TimeZone>(tz: &Tz, day: NaiveDate) -> f64 {
 
 impl Params {
     fn solar<Tz: TimeZone>(&self, tz: &Tz, day: NaiveDate) -> Option<(DateTime<Tz>, DateTime<Tz>)> {
-        let (r, s) = solar::times(day.ordinal(), self.latitude, self.longitude, noon_offset_hours(tz, day))?;
+        let (r, s) = solar::times(
+            day.ordinal(),
+            self.latitude,
+            self.longitude,
+            noon_offset_hours(tz, day),
+        )?;
         Some((at_minutes(tz, day, r * 60.0), at_minutes(tz, day, s * 60.0)))
     }
 
@@ -87,7 +94,10 @@ impl Params {
                 return t;
             }
         }
-        (at_minutes(tz, day, self.wake_min as f64), at_minutes(tz, day, self.night_min as f64))
+        (
+            at_minutes(tz, day, self.wake_min as f64),
+            at_minutes(tz, day, self.night_min as f64),
+        )
     }
 
     fn half_transition_secs(&self) -> f64 {
@@ -118,7 +128,11 @@ impl Params {
         if self.late_enabled {
             for off in [-1i64, 0] {
                 let d = today + Duration::days(off);
-                let bed_day = if self.bedtime_min < 12 * 60 { d + Duration::days(1) } else { d };
+                let bed_day = if self.bedtime_min < 12 * 60 {
+                    d + Duration::days(1)
+                } else {
+                    d
+                };
                 let bed = at_minutes(&tz, bed_day, self.bedtime_min as f64);
                 let ramp_start = bed - Duration::minutes(30);
                 let morning = self.sun_times(&tz, d + Duration::days(1)).0
@@ -220,7 +234,10 @@ mod tests {
         assert_eq!(p.state(&at(18, 30)).phase(), Phase::Evening);
         assert!(!p.state(&at(12, 0)).solar_fallback);
         let next = p.next_sunrise(&at(22, 0));
-        assert_eq!(next.date_naive(), NaiveDate::from_ymd_opt(2026, 12, 13).unwrap());
+        assert_eq!(
+            next.date_naive(),
+            NaiveDate::from_ymd_opt(2026, 12, 13).unwrap()
+        );
     }
 
     #[test]

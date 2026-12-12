@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Reads CHANGELOG.md. Usage: changelog.py debian|rpm|json [VERSION]"""
+"""Reads CHANGELOG.md. Usage: changelog.py debian|rpm|notes|json [VERSION]"""
 import datetime, json, re, sys
 
 def releases(path="CHANGELOG.md"):
@@ -50,6 +50,17 @@ def main():
             for c in r["changes"]:
                 print(f"- {c['type']}: {plain(c['text']).replace('%', '%%')}")
             print()
+    if fmt == "notes" and rels:
+        r = rels[0]
+        if r["summary"]:
+            print(r["summary"] + "\n")
+        section = None
+        for c in r["changes"]:
+            if c["type"] != section:
+                section = c["type"]
+                print(f"\n### {section}")
+            print(f"- {c['text']}")
+        print("\nInstall: `curl -fsSL https://raw.githubusercontent.com/nogarasimone/tramonto-linux/main/install.sh | sh`")
     if fmt == "json":
         print(json.dumps(rels, ensure_ascii=False, indent=2))
 

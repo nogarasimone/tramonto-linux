@@ -34,7 +34,8 @@ for s in 16 32 64 128 256 512; do
   install -Dm644 "assets/icons/tramonto-$s.png" "$ROOT/usr/share/icons/hicolor/${s}x${s}/apps/tramonto.png"
 done
 python3 tools/metainfo.py "$ROOT/usr/share/metainfo/com.intarmour.tramonto.metainfo.xml"
-install -Dm644 LICENSE "$ROOT/usr/share/doc/tramonto/copyright"
+install -Dm644 LICENSE "$ROOT/usr/share/doc/tramonto/LICENSE"
+install -Dm644 NOTICE.md "$ROOT/usr/share/doc/tramonto/NOTICE.md"
 install -Dm644 THIRD-PARTY-NOTICES.txt "$ROOT/usr/share/doc/tramonto/THIRD-PARTY-NOTICES.txt"
 install -Dm644 CHANGELOG.md "$ROOT/usr/share/doc/tramonto/CHANGELOG.md"
 install -Dm644 README.md "$ROOT/usr/share/doc/tramonto/README.md"
@@ -42,6 +43,8 @@ install -Dm644 README.md "$ROOT/usr/share/doc/tramonto/README.md"
 # ---- .deb (Ubuntu, Debian, Mint, Pop!_OS, elementary, Zorin)
 DEB=$STAGE/deb
 cp -a "$ROOT" "$DEB"
+{ echo "Tramonto - Copyright 2026 Simone Nogara (Intarmour). License: GPL-3.0-or-later, see /usr/share/common-licenses/GPL-3"; echo; cat NOTICE.md; } > "$DEB/usr/share/doc/tramonto/copyright"
+rm "$DEB/usr/share/doc/tramonto/LICENSE"
 python3 tools/changelog.py debian "$VERSION" | gzip -9n > "$DEB/usr/share/doc/tramonto/changelog.Debian.gz"
 mkdir -p "$DEB/DEBIAN"
 SIZE=$(du -sk "$DEB/usr" | cut -f1)
@@ -83,7 +86,7 @@ Name:           tramonto
 Version:        $VERSION
 Release:        1
 Summary:        Warmer screen colours at sunset (f.lux alternative)
-License:        LicenseRef-Proprietary
+License:        GPL-3.0-or-later
 URL:            https://get-tramonto.app
 Vendor:         Intarmour
 Packager:       Intarmour <support@intarmour.com>
@@ -104,7 +107,8 @@ cp -a $ROOT/. %{buildroot}/
 /usr/share/applications/tramonto.desktop
 /usr/share/icons/hicolor/*/apps/tramonto.png
 /usr/share/metainfo/com.intarmour.tramonto.metainfo.xml
-%license /usr/share/doc/tramonto/copyright
+%license /usr/share/doc/tramonto/LICENSE
+%license /usr/share/doc/tramonto/NOTICE.md
 %doc /usr/share/doc/tramonto/THIRD-PARTY-NOTICES.txt
 %doc /usr/share/doc/tramonto/CHANGELOG.md
 %doc /usr/share/doc/tramonto/README.md

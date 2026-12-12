@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright © 2026 Simone Nogara (Intarmour®)
 //! Tramonto™ for Linux by Intarmour®: the screen warms up at sunset.
 
 mod autostart;
@@ -42,13 +44,18 @@ https://get-tramonto.app · support@intarmour.com";
 fn doctor() {
     let cfg = Config::load();
     println!("Tramonto {} (Linux)", env!("CARGO_PKG_VERSION"));
-    println!("Session:   XDG_CURRENT_DESKTOP={} XDG_SESSION_TYPE={} WAYLAND_DISPLAY={} DISPLAY={}",
+    println!(
+        "Session:   XDG_CURRENT_DESKTOP={} XDG_SESSION_TYPE={} WAYLAND_DISPLAY={} DISPLAY={}",
         std::env::var("XDG_CURRENT_DESKTOP").unwrap_or_default(),
         std::env::var("XDG_SESSION_TYPE").unwrap_or_default(),
         std::env::var("WAYLAND_DISPLAY").unwrap_or_default(),
-        std::env::var("DISPLAY").unwrap_or_default());
+        std::env::var("DISPLAY").unwrap_or_default()
+    );
     if ipc::is_running() {
-        println!("Running:   yes ({})", ipc::send("status").unwrap_or_default());
+        println!(
+            "Running:   yes ({})",
+            ipc::send("status").unwrap_or_default()
+        );
         println!("Backend:   (skipped: quit Tramonto to test colour control)");
     } else {
         println!("Running:   no");
@@ -61,14 +68,28 @@ fn doctor() {
         }
     }
     let place = engine::resolve_place(&cfg);
-    println!("Time zone: {}", location::system_zone().unwrap_or_else(|| "?".into()));
-    println!("Location:  {} ({:.2}, {:.2})", place.name, place.latitude, place.longitude);
+    println!(
+        "Time zone: {}",
+        location::system_zone().unwrap_or_else(|| "?".into())
+    );
+    println!(
+        "Location:  {} ({:.2}, {:.2})",
+        place.name, place.latitude, place.longitude
+    );
     let p = cfg.params(place.latitude, place.longitude);
     let now = Local::now();
     let (rise, set) = p.sun_times(&Local, now.date_naive());
     let s = p.state(&now);
-    println!("Today:     sunrise {} · sunset {}{}", engine::time_str(&rise), engine::time_str(&set),
-        if s.solar_fallback { " (polar: fixed times)" } else { "" });
+    println!(
+        "Today:     sunrise {} · sunset {}{}",
+        engine::time_str(&rise),
+        engine::time_str(&set),
+        if s.solar_fallback {
+            " (polar: fixed times)"
+        } else {
+            ""
+        }
+    );
     println!("Now:       {:.0} K ({:?})", s.kelvin, s.phase());
     println!("Settings:  {}", config::path().display());
 }
@@ -116,7 +137,10 @@ fn main() {
     }
 
     if ipc::is_running() {
-        println!("Tramonto is already running: {}", ipc::send("status").unwrap_or_default());
+        println!(
+            "Tramonto is already running: {}",
+            ipc::send("status").unwrap_or_default()
+        );
         return;
     }
     if first_run {
@@ -146,7 +170,10 @@ fn main() {
     let handle = if no_tray {
         None
     } else {
-        let t = tray::Tray { snap: Default::default(), tx: tx.clone() };
+        let t = tray::Tray {
+            snap: Default::default(),
+            tx: tx.clone(),
+        };
         match t.assume_sni_available(true).spawn() {
             Ok(h) => Some(h),
             Err(e) => {

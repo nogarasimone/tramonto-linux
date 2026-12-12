@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright © 2026 Simone Nogara (Intarmour®)
 //! wlroots-based Wayland compositors (Sway, Hyprland, river, Wayfire, labwc, niri…):
 //! the wlr-gamma-control-unstable-v1 protocol. The tint stays as long as our
 //! connection is open and is dropped by the compositor when Tramonto exits.
@@ -53,12 +55,23 @@ impl Dispatch<wl_registry::WlRegistry, ()> for State {
         qh: &QueueHandle<Self>,
     ) {
         match event {
-            wl_registry::Event::Global { name, interface, version } => {
+            wl_registry::Event::Global {
+                name,
+                interface,
+                version,
+            } => {
                 if interface == ZwlrGammaControlManagerV1::interface().name {
                     state.manager = Some(registry.bind(name, 1, qh, ()));
                 } else if interface == wl_output::WlOutput::interface().name {
                     let output = registry.bind(name, version.min(3), qh, ());
-                    state.outputs.push(Output { global: name, output, control: None, size: None, failed: false, written: false });
+                    state.outputs.push(Output {
+                        global: name,
+                        output,
+                        control: None,
+                        size: None,
+                        failed: false,
+                        written: false,
+                    });
                     state.changed = true;
                 }
             }
@@ -80,7 +93,15 @@ impl Dispatch<wl_registry::WlRegistry, ()> for State {
 }
 
 impl Dispatch<wl_output::WlOutput, ()> for State {
-    fn event(_: &mut Self, _: &wl_output::WlOutput, _: wl_output::Event, _: &(), _: &Connection, _: &QueueHandle<Self>) {}
+    fn event(
+        _: &mut Self,
+        _: &wl_output::WlOutput,
+        _: wl_output::Event,
+        _: &(),
+        _: &Connection,
+        _: &QueueHandle<Self>,
+    ) {
+    }
 }
 
 impl Dispatch<ZwlrGammaControlManagerV1, ()> for State {
@@ -104,7 +125,9 @@ impl Dispatch<ZwlrGammaControlV1, u32> for State {
         _: &Connection,
         _: &QueueHandle<Self>,
     ) {
-        let Some(o) = state.outputs.iter_mut().find(|o| o.global == *global) else { return };
+        let Some(o) = state.outputs.iter_mut().find(|o| o.global == *global) else {
+            return;
+        };
         match event {
             zwlr_gamma_control_v1::Event::GammaSize { size } => {
                 o.size = Some(size as usize);
@@ -143,9 +166,17 @@ impl Wlr {
         let mut state = State::default();
         queue.roundtrip(&mut state).map_err(e)?;
         if state.manager.is_none() {
-            return Err("Wayland: this compositor does not offer gamma control (wlr-gamma-control)".into());
+            return Err(
+                "Wayland: this compositor does not offer gamma control (wlr-gamma-control)".into(),
+            );
         }
-        let mut w = Wlr { conn, queue, state, mult: None, ticks: 0 };
+        let mut w = Wlr {
+            conn,
+            queue,
+            state,
+            mult: None,
+            ticks: 0,
+        };
         w.ensure_controls()?;
         if !w.state.outputs.is_empty() && w.state.outputs.iter().all(|o| o.failed) {
             return Err("Wayland: the compositor refused gamma control (another program such as gammastep, wlsunset or hyprsunset is using it, or the display does not support it)".into());
@@ -157,7 +188,12 @@ impl Wlr {
         let qh = self.queue.handle();
         let mut created = false;
         if let Some(manager) = &self.state.manager {
-            for o in self.state.outputs.iter_mut().filter(|o| o.control.is_none() && !o.failed) {
+            for o in self
+                .state
+                .outputs
+                .iter_mut()
+                .filter(|o| o.control.is_none() && !o.failed)
+            {
                 o.control = Some(manager.get_gamma_control(&o.output, &qh, o.global));
                 o.written = false;
                 created = true;
@@ -172,7 +208,9 @@ impl Wlr {
     fn write_all(&mut self) -> Result<(), String> {
         let m = self.mult.unwrap_or(Rgb::WHITE);
         for o in self.state.outputs.iter_mut() {
-            let (Some(c), Some(size)) = (&o.control, o.size) else { continue };
+            let (Some(c), Some(size)) = (&o.control, o.size) else {
+                continue;
+            };
             let mut bytes = Vec::with_capacity(size * 6);
             for ch in [m.r, m.g, m.b] {
                 for v in ramp(size, ch) {
@@ -208,13 +246,18 @@ impl Backend for Wlr {
         self.queue.roundtrip(&mut self.state).map_err(e)?;
         // Every ~30 s, try again on outputs that refused (e.g. gammastep has since quit).
         self.ticks = self.ticks.wrapping_add(1);
-        if self.ticks % 10 == 0 {
+        if self.ticks.is_multiple_of(10) {
             for o in self.state.outputs.iter_mut().filter(|o| o.failed) {
                 o.failed = false;
             }
         }
         self.ensure_controls()?;
-        let pending = self.state.changed || self.state.outputs.iter().any(|o| o.size.is_some() && !o.written);
+        let pending = self.state.changed
+            || self
+                .state
+                .outputs
+                .iter()
+                .any(|o| o.size.is_some() && !o.written);
         if pending && self.mult.is_some() {
             self.write_all()?;
             return Ok(true);

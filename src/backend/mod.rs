@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright © 2026 Simone Nogara (Intarmour®)
 //! Colour backends. Linux has no single way to tint the screen:
 //! - GNOME (X11 and Wayland): drive GNOME's own Night Light through gsettings.
 //! - KDE Plasma (X11 and Wayland): drive KWin's Night Light through kwinrc + D-Bus.
@@ -32,7 +34,9 @@ pub trait Backend: Send {
 }
 
 fn desktop() -> String {
-    std::env::var("XDG_CURRENT_DESKTOP").unwrap_or_default().to_uppercase()
+    std::env::var("XDG_CURRENT_DESKTOP")
+        .unwrap_or_default()
+        .to_uppercase()
 }
 
 pub(crate) fn has_cmd(cmd: &str) -> bool {
@@ -42,7 +46,10 @@ pub(crate) fn has_cmd(cmd: &str) -> bool {
 }
 
 pub(crate) fn run(cmd: &str, args: &[&str]) -> Result<String, String> {
-    let out = Command::new(cmd).args(args).output().map_err(|e| format!("{cmd}: {e}"))?;
+    let out = Command::new(cmd)
+        .args(args)
+        .output()
+        .map_err(|e| format!("{cmd}: {e}"))?;
     if !out.status.success() {
         return Err(format!(
             "{cmd} {}: {}",
@@ -55,7 +62,9 @@ pub(crate) fn run(cmd: &str, args: &[&str]) -> Result<String, String> {
 
 /// Picks the backend for this session. `pref` is the config value (auto, gnome, kde, wlroots, x11).
 pub fn detect(pref: &str) -> Result<Box<dyn Backend>, String> {
-    let forced = std::env::var("TRAMONTO_BACKEND").ok().filter(|s| !s.is_empty());
+    let forced = std::env::var("TRAMONTO_BACKEND")
+        .ok()
+        .filter(|s| !s.is_empty());
     let pref = forced.as_deref().unwrap_or(pref);
     match pref {
         "gnome" => return Ok(Box::new(gnome::Gnome::new()?)),
@@ -66,7 +75,10 @@ pub fn detect(pref: &str) -> Result<Box<dyn Backend>, String> {
     }
     let d = desktop();
     let mut errors = Vec::new();
-    if ["GNOME", "PANTHEON", "BUDGIE"].iter().any(|k| d.contains(k)) {
+    if ["GNOME", "PANTHEON", "BUDGIE"]
+        .iter()
+        .any(|k| d.contains(k))
+    {
         match gnome::Gnome::new() {
             Ok(b) => return Ok(Box::new(b)),
             Err(e) => errors.push(e),
@@ -92,7 +104,8 @@ pub fn detect(pref: &str) -> Result<Box<dyn Backend>, String> {
         }
     }
     if errors.is_empty() {
-        errors.push("no graphical session found (neither WAYLAND_DISPLAY nor DISPLAY is set)".into());
+        errors
+            .push("no graphical session found (neither WAYLAND_DISPLAY nor DISPLAY is set)".into());
     }
     Err(errors.join("; "))
 }
@@ -107,7 +120,10 @@ pub(crate) mod saved {
         let text = std::fs::read_to_string(state_dir().join(name)).ok()?;
         let map: BTreeMap<String, String> = text
             .lines()
-            .filter_map(|l| l.split_once('=').map(|(k, v)| (k.to_string(), v.to_string())))
+            .filter_map(|l| {
+                l.split_once('=')
+                    .map(|(k, v)| (k.to_string(), v.to_string()))
+            })
             .collect();
         (!map.is_empty()).then_some(map)
     }

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright © 2026 Simone Nogara (Intarmour®)
 //! Location guessed from the system time zone (no network, no permissions):
 //! the coordinates of the zone's main city in tzdata's zone1970.tab / zone.tab.
 
@@ -9,7 +11,11 @@ pub struct Place {
 
 /// Como, Italy: same default as the macOS app.
 pub fn fallback() -> Place {
-    Place { latitude: 45.81, longitude: 9.09, name: "Como".into() }
+    Place {
+        latitude: 45.81,
+        longitude: 9.09,
+        name: "Como".into(),
+    }
 }
 
 pub fn system_zone() -> Option<String> {
@@ -22,10 +28,18 @@ pub fn system_zone() -> Option<String> {
     if let Ok(target) = std::fs::read_link("/etc/localtime") {
         let s = target.to_string_lossy().to_string();
         if let Some(i) = s.find("zoneinfo/") {
-            return Some(s[i + 9..].trim_start_matches("posix/").trim_start_matches("right/").to_string());
+            return Some(
+                s[i + 9..]
+                    .trim_start_matches("posix/")
+                    .trim_start_matches("right/")
+                    .to_string(),
+            );
         }
     }
-    std::fs::read_to_string("/etc/timezone").ok().map(|s| s.trim().to_string()).filter(|s| !s.is_empty())
+    std::fs::read_to_string("/etc/timezone")
+        .ok()
+        .map(|s| s.trim().to_string())
+        .filter(|s| !s.is_empty())
 }
 
 /// ISO 6709 "+DDMM[SS]" / "+DDDMM[SS]" pair, as in zone.tab.
@@ -47,29 +61,39 @@ fn parse_coord(s: &str, deg_digits: usize) -> Option<f64> {
     }
     let deg: f64 = d[..deg_digits].parse().ok()?;
     let min: f64 = d[deg_digits..deg_digits + 2].parse().ok()?;
-    let sec: f64 = if d.len() >= deg_digits + 4 { d[deg_digits + 2..deg_digits + 4].parse().ok()? } else { 0.0 };
+    let sec: f64 = if d.len() >= deg_digits + 4 {
+        d[deg_digits + 2..deg_digits + 4].parse().ok()?
+    } else {
+        0.0
+    };
     Some(sign * (deg + min / 60.0 + sec / 3600.0))
 }
 
 pub fn lookup(zone: &str, table: &str) -> Option<(f64, f64)> {
-    table
-        .lines()
-        .filter(|l| !l.starts_with('#'))
-        .find_map(|l| {
-            let mut cols = l.split('\t');
-            let _cc = cols.next()?;
-            let coords = cols.next()?;
-            (cols.next()? == zone).then(|| parse_iso6709(coords)).flatten()
-        })
+    table.lines().filter(|l| !l.starts_with('#')).find_map(|l| {
+        let mut cols = l.split('\t');
+        let _cc = cols.next()?;
+        let coords = cols.next()?;
+        (cols.next()? == zone)
+            .then(|| parse_iso6709(coords))
+            .flatten()
+    })
 }
 
 pub fn from_timezone() -> Option<Place> {
     let zone = system_zone()?;
-    for f in ["/usr/share/zoneinfo/zone1970.tab", "/usr/share/zoneinfo/zone.tab"] {
+    for f in [
+        "/usr/share/zoneinfo/zone1970.tab",
+        "/usr/share/zoneinfo/zone.tab",
+    ] {
         if let Ok(t) = std::fs::read_to_string(f) {
             if let Some((lat, lon)) = lookup(&zone, &t) {
                 let name = zone.rsplit('/').next().unwrap_or(&zone).replace('_', " ");
-                return Some(Place { latitude: lat, longitude: lon, name });
+                return Some(Place {
+                    latitude: lat,
+                    longitude: lon,
+                    name,
+                });
             }
         }
     }
@@ -80,7 +104,8 @@ pub fn from_timezone() -> Option<Place> {
 mod tests {
     use super::*;
 
-    const TAB: &str = "# comment\nIT,SM,VA\t+4154+01229\tEurope/Rome\nUS\t+404251-0740023\tAmerica/New_York\n";
+    const TAB: &str =
+        "# comment\nIT,SM,VA\t+4154+01229\tEurope/Rome\nUS\t+404251-0740023\tAmerica/New_York\n";
 
     #[test]
     fn parses_zone_tab() {

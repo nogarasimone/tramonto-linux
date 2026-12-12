@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright © 2026 Simone Nogara (Intarmour®)
 //! Tray icon and menu (StatusNotifierItem over D-Bus: KDE, GNOME with the AppIndicator
 //! extension — default on Ubuntu — Cinnamon, Xfce, MATE, Budgie, waybar…).
 
@@ -45,7 +47,11 @@ fn open(target: &str) {
 
 /// Brand mark drawn in code: half sun, long horizon, short reflection (4x supersampled).
 pub fn icon(size: i32, active: bool) -> Icon {
-    let (r, g, b) = if active { (0xE8u8, 0x79u8, 0x42u8) } else { (0x75u8, 0x68u8, 0x5F) };
+    let (r, g, b) = if active {
+        (0xE8u8, 0x79u8, 0x42u8)
+    } else {
+        (0x75u8, 0x68u8, 0x5F)
+    };
     let s = size as f64;
     let mut data = Vec::with_capacity((size * size * 4) as usize);
     for y in 0..size {
@@ -57,7 +63,8 @@ pub fn icon(size: i32, active: bool) -> Icon {
                     let py = (y as f64 + (sy as f64 + 0.5) / 4.0) / s;
                     // Brand mark geometry (viewBox 164 x 129.5), centred in a square.
                     let (mx, my) = (px * 172.0 - 4.0, py * 172.0 - 21.25);
-                    let sun = my <= 60.0 && ((mx - 82.0).powi(2) + (my - 60.0).powi(2)).sqrt() <= 60.0;
+                    let sun =
+                        my <= 60.0 && ((mx - 82.0).powi(2) + (my - 60.0).powi(2)).sqrt() <= 60.0;
                     let pill = |x0: f64, x1: f64, y0: f64| {
                         let (r, cy) = (9.375, y0 + 9.375);
                         let cx = mx.clamp(x0 + r, x1 - r);
@@ -74,7 +81,11 @@ pub fn icon(size: i32, active: bool) -> Icon {
             data.extend_from_slice(&[a, r, g, b]);
         }
     }
-    Icon { width: size, height: size, data }
+    Icon {
+        width: size,
+        height: size,
+        data,
+    }
 }
 
 impl ksni::Tray for Tray {
@@ -110,9 +121,23 @@ impl ksni::Tray for Tray {
         if s.offset != 0.0 {
             header.push_str(&format!(" ({:+.0})", s.offset));
         }
-        items.push(StandardItem { label: header, enabled: false, ..Default::default() }.into());
+        items.push(
+            StandardItem {
+                label: header,
+                enabled: false,
+                ..Default::default()
+            }
+            .into(),
+        );
         if let Some(e) = &s.error {
-            items.push(StandardItem { label: trf("Not working: {}", &[e]), enabled: false, ..Default::default() }.into());
+            items.push(
+                StandardItem {
+                    label: trf("Not working: {}", &[e]),
+                    enabled: false,
+                    ..Default::default()
+                }
+                .into(),
+            );
         }
         items.push(MenuItem::Separator);
 
@@ -129,19 +154,67 @@ impl ksni::Tray for Tray {
             .into(),
         );
         let mut pause: Vec<MenuItem<Self>> = vec![
-            StandardItem { label: tr("For 1 hour"), activate: Box::new(|t: &mut Self| t.send(Cmd::Pause(3600))), ..Default::default() }.into(),
-            StandardItem { label: tr("Until sunrise"), activate: Box::new(|t: &mut Self| t.send(Cmd::PauseUntilSunrise)), ..Default::default() }.into(),
+            StandardItem {
+                label: tr("For 1 hour"),
+                activate: Box::new(|t: &mut Self| t.send(Cmd::Pause(3600))),
+                ..Default::default()
+            }
+            .into(),
+            StandardItem {
+                label: tr("Until sunrise"),
+                activate: Box::new(|t: &mut Self| t.send(Cmd::PauseUntilSunrise)),
+                ..Default::default()
+            }
+            .into(),
         ];
         if s.paused {
-            pause.push(StandardItem { label: tr("Resume"), activate: Box::new(|t: &mut Self| t.send(Cmd::Resume)), ..Default::default() }.into());
+            pause.push(
+                StandardItem {
+                    label: tr("Resume"),
+                    activate: Box::new(|t: &mut Self| t.send(Cmd::Resume)),
+                    ..Default::default()
+                }
+                .into(),
+            );
         }
-        items.push(SubMenu { label: tr("Pause"), submenu: pause, enabled: s.enabled, ..Default::default() }.into());
+        items.push(
+            SubMenu {
+                label: tr("Pause"),
+                submenu: pause,
+                enabled: s.enabled,
+                ..Default::default()
+            }
+            .into(),
+        );
         items.push(MenuItem::Separator);
 
-        items.push(StandardItem { label: tr("Warmer"), icon_name: "go-down".into(), activate: Box::new(|t: &mut Self| t.send(Cmd::Nudge(-300.0))), ..Default::default() }.into());
-        items.push(StandardItem { label: tr("Cooler"), icon_name: "go-up".into(), activate: Box::new(|t: &mut Self| t.send(Cmd::Nudge(300.0))), ..Default::default() }.into());
+        items.push(
+            StandardItem {
+                label: tr("Warmer"),
+                icon_name: "go-down".into(),
+                activate: Box::new(|t: &mut Self| t.send(Cmd::Nudge(-300.0))),
+                ..Default::default()
+            }
+            .into(),
+        );
+        items.push(
+            StandardItem {
+                label: tr("Cooler"),
+                icon_name: "go-up".into(),
+                activate: Box::new(|t: &mut Self| t.send(Cmd::Nudge(300.0))),
+                ..Default::default()
+            }
+            .into(),
+        );
         if s.offset != 0.0 {
-            items.push(StandardItem { label: tr("Reset adjustment"), activate: Box::new(|t: &mut Self| t.send(Cmd::ResetOffset)), ..Default::default() }.into());
+            items.push(
+                StandardItem {
+                    label: tr("Reset adjustment"),
+                    activate: Box::new(|t: &mut Self| t.send(Cmd::ResetOffset)),
+                    ..Default::default()
+                }
+                .into(),
+            );
         }
         items.push(MenuItem::Separator);
 
@@ -152,7 +225,13 @@ impl ksni::Tray for Tray {
                 submenu: vec![RadioGroup {
                     selected: nearest(&EVENING, s.cfg.evening_k),
                     select: Box::new(|t: &mut Self, i| t.send(Cmd::SetEveningK(EVENING[i]))),
-                    options: EVENING.iter().map(|k| RadioItem { label: format!("{k:.0} K"), ..Default::default() }).collect(),
+                    options: EVENING
+                        .iter()
+                        .map(|k| RadioItem {
+                            label: format!("{k:.0} K"),
+                            ..Default::default()
+                        })
+                        .collect(),
                 }
                 .into()],
                 ..Default::default()
@@ -162,17 +241,34 @@ impl ksni::Tray for Tray {
         // Late night
         let bed = fmt_hhmm(parse_hhmm(&s.cfg.bedtime).unwrap_or(23 * 60));
         let late_label = if s.cfg.late_enabled {
-            format!("{} · {:.0} K", trf("Late night from {}", &[&bed]), s.cfg.late_k)
+            format!(
+                "{} · {:.0} K",
+                trf("Late night from {}", &[&bed]),
+                s.cfg.late_k
+            )
         } else {
             tr("Late night off")
         };
-        let mut late_opts: Vec<RadioItem> = LATE.iter().map(|k| RadioItem { label: format!("{k:.0} K"), ..Default::default() }).collect();
-        late_opts.push(RadioItem { label: tr("Off"), ..Default::default() });
+        let mut late_opts: Vec<RadioItem> = LATE
+            .iter()
+            .map(|k| RadioItem {
+                label: format!("{k:.0} K"),
+                ..Default::default()
+            })
+            .collect();
+        late_opts.push(RadioItem {
+            label: tr("Off"),
+            ..Default::default()
+        });
         items.push(
             SubMenu {
                 label: late_label,
                 submenu: vec![RadioGroup {
-                    selected: if s.cfg.late_enabled { nearest(&LATE, s.cfg.late_k) } else { LATE.len() },
+                    selected: if s.cfg.late_enabled {
+                        nearest(&LATE, s.cfg.late_k)
+                    } else {
+                        LATE.len()
+                    },
                     select: Box::new(|t: &mut Self, i| t.send(Cmd::SetLateK(LATE.get(i).copied()))),
                     options: late_opts,
                 }
@@ -192,22 +288,38 @@ impl ksni::Tray for Tray {
                         selected: if s.cfg.use_solar { 0 } else { 1 },
                         select: Box::new(|t: &mut Self, i| t.send(Cmd::SetSolar(i == 0))),
                         options: vec![
-                            RadioItem { label: trf("Sunrise and sunset ({})", &[&s.place]), ..Default::default() },
-                            RadioItem { label: trf("Fixed times ({}–{})", &[&wake, &night]), ..Default::default() },
+                            RadioItem {
+                                label: trf("Sunrise and sunset ({})", &[&s.place]),
+                                ..Default::default()
+                            },
+                            RadioItem {
+                                label: trf("Fixed times ({}–{})", &[&wake, &night]),
+                                ..Default::default()
+                            },
                         ],
                     }
                     .into(),
                     MenuItem::Separator,
-                    StandardItem { label: s.sun_today.clone(), enabled: false, ..Default::default() }.into(),
+                    StandardItem {
+                        label: s.sun_today.clone(),
+                        enabled: false,
+                        ..Default::default()
+                    }
+                    .into(),
                     MenuItem::Separator,
                     SubMenu {
                         label: tr("Transition length"),
                         submenu: vec![RadioGroup {
                             selected: nearest(&TRANSITIONS, s.cfg.transition_minutes),
-                            select: Box::new(|t: &mut Self, i| t.send(Cmd::SetTransition(TRANSITIONS[i]))),
+                            select: Box::new(|t: &mut Self, i| {
+                                t.send(Cmd::SetTransition(TRANSITIONS[i]))
+                            }),
                             options: TRANSITIONS
                                 .iter()
-                                .map(|m| RadioItem { label: trf("{} min", &[&format!("{m:.0}")]), ..Default::default() })
+                                .map(|m| RadioItem {
+                                    label: trf("{} min", &[&format!("{m:.0}")]),
+                                    ..Default::default()
+                                })
                                 .collect(),
                         }
                         .into()],
@@ -248,11 +360,35 @@ impl ksni::Tray for Tray {
             .into(),
         );
         if !s.backend.is_empty() {
-            items.push(StandardItem { label: trf("Colour control: {}", &[&s.backend]), enabled: false, ..Default::default() }.into());
+            items.push(
+                StandardItem {
+                    label: trf("Colour control: {}", &[&s.backend]),
+                    enabled: false,
+                    ..Default::default()
+                }
+                .into(),
+            );
         }
-        items.push(StandardItem { label: tr("About Tramonto™"), activate: Box::new(|_| open("https://get-tramonto.app/?utm_source=app&utm_medium=linux")), ..Default::default() }.into());
+        items.push(
+            StandardItem {
+                label: tr("About Tramonto™"),
+                activate: Box::new(|_| {
+                    open("https://get-tramonto.app/?utm_source=app&utm_medium=linux")
+                }),
+                ..Default::default()
+            }
+            .into(),
+        );
         items.push(MenuItem::Separator);
-        items.push(StandardItem { label: tr("Quit Tramonto™"), icon_name: "application-exit".into(), activate: Box::new(|t: &mut Self| t.send(Cmd::Quit)), ..Default::default() }.into());
+        items.push(
+            StandardItem {
+                label: tr("Quit Tramonto™"),
+                icon_name: "application-exit".into(),
+                activate: Box::new(|t: &mut Self| t.send(Cmd::Quit)),
+                ..Default::default()
+            }
+            .into(),
+        );
         items
     }
 }
@@ -267,7 +403,18 @@ mod tests {
         assert!(opaque > 80 && opaque < 300, "{opaque}");
         if std::env::var_os("SHOW_ICON").is_some() {
             for row in i.data.chunks(22 * 4) {
-                println!("{}", row.chunks(4).map(|p| if p[0] > 160 { '#' } else if p[0] > 40 { '+' } else { '.' }).collect::<String>());
+                println!(
+                    "{}",
+                    row.chunks(4)
+                        .map(|p| if p[0] > 160 {
+                            '#'
+                        } else if p[0] > 40 {
+                            '+'
+                        } else {
+                            '.'
+                        })
+                        .collect::<String>()
+                );
             }
         }
     }

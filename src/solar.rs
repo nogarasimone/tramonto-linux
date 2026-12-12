@@ -1,15 +1,26 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright © 2026 Simone Nogara (Intarmour®)
 //! Offline sunrise/sunset ("Almanac for Computers"), ported from Solar.swift.
 
 /// Sunrise and sunset for a day, as hours after local midnight (may fall outside 0..24).
 /// `day_of_year` starts at 1; `tz_offset_hours` is the UTC offset at local noon.
 /// Returns None when the sun never rises or never sets (polar day/night).
-pub fn times(day_of_year: u32, latitude: f64, longitude: f64, tz_offset_hours: f64) -> Option<(f64, f64)> {
+pub fn times(
+    day_of_year: u32,
+    latitude: f64,
+    longitude: f64,
+    tz_offset_hours: f64,
+) -> Option<(f64, f64)> {
     let zenith: f64 = 90.833;
     let rad = |d: f64| d.to_radians();
     let deg = |r: f64| r.to_degrees();
     let norm = |v: f64, m: f64| {
         let x = v % m;
-        if x < 0.0 { x + m } else { x }
+        if x < 0.0 {
+            x + m
+        } else {
+            x
+        }
     };
     let day = day_of_year as f64;
 
@@ -17,7 +28,10 @@ pub fn times(day_of_year: u32, latitude: f64, longitude: f64, tz_offset_hours: f
         let lng_hour = longitude / 15.0;
         let t = day + ((if rising { 6.0 } else { 18.0 }) - lng_hour) / 24.0;
         let m = 0.9856 * t - 3.289;
-        let l = norm(m + 1.916 * rad(m).sin() + 0.020 * rad(2.0 * m).sin() + 282.634, 360.0);
+        let l = norm(
+            m + 1.916 * rad(m).sin() + 0.020 * rad(2.0 * m).sin() + 282.634,
+            360.0,
+        );
         let mut ra = norm(deg((0.91764 * rad(l).tan()).atan()), 360.0);
         let l_quadrant = (l / 90.0).floor() * 90.0;
         let ra_quadrant = (ra / 90.0).floor() * 90.0;
@@ -25,7 +39,8 @@ pub fn times(day_of_year: u32, latitude: f64, longitude: f64, tz_offset_hours: f
 
         let sin_dec = 0.39782 * rad(l).sin();
         let cos_dec = sin_dec.asin().cos();
-        let cos_h = (rad(zenith).cos() - sin_dec * rad(latitude).sin()) / (cos_dec * rad(latitude).cos());
+        let cos_h =
+            (rad(zenith).cos() - sin_dec * rad(latitude).sin()) / (cos_dec * rad(latitude).cos());
         if !(-1.0..=1.0).contains(&cos_h) {
             return None;
         }
@@ -43,7 +58,11 @@ pub fn times(day_of_year: u32, latitude: f64, longitude: f64, tz_offset_hours: f
     let s = calc(false)?;
     let rise = align(r.0, solar_noon - r.1);
     let set = align(s.0, solar_noon + s.1);
-    if rise < set { Some((rise, set)) } else { None }
+    if rise < set {
+        Some((rise, set))
+    } else {
+        None
+    }
 }
 
 #[cfg(test)]

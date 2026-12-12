@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright © 2026 Simone Nogara (Intarmour®)
 //! Decides the temperature at every moment and hands it to the backend (Engine.swift).
 
 use std::sync::mpsc::{Receiver, RecvTimeoutError, Sender};
@@ -70,7 +72,9 @@ pub struct Engine {
 const ANIM_STEPS: u32 = 12;
 
 fn mtime() -> Option<SystemTime> {
-    std::fs::metadata(config::path()).and_then(|m| m.modified()).ok()
+    std::fs::metadata(config::path())
+        .and_then(|m| m.modified())
+        .ok()
 }
 
 pub fn resolve_place(cfg: &Config) -> Place {
@@ -78,7 +82,11 @@ pub fn resolve_place(cfg: &Config) -> Place {
         (Some(latitude), Some(longitude)) => Place {
             latitude,
             longitude,
-            name: if cfg.place_name.is_empty() { format!("{latitude:.2}, {longitude:.2}") } else { cfg.place_name.clone() },
+            name: if cfg.place_name.is_empty() {
+                format!("{latitude:.2}, {longitude:.2}")
+            } else {
+                cfg.place_name.clone()
+            },
         },
         _ => location::from_timezone().unwrap_or_else(location::fallback),
     }
@@ -108,7 +116,12 @@ impl Engine {
             manual_offset: 0.0,
             offset_was_night: None,
             current_k: NEUTRAL_K,
-            state: State { kelvin: NEUTRAL_K, nightness: 0.0, lateness: 0.0, solar_fallback: false },
+            state: State {
+                kelvin: NEUTRAL_K,
+                nightness: 0.0,
+                lateness: 0.0,
+                solar_fallback: false,
+            },
             status: String::new(),
             anim: None,
             on_change,
@@ -131,7 +144,10 @@ impl Engine {
             offset: self.manual_offset,
             cfg: self.cfg.clone(),
             place: self.place.name.clone(),
-            sun_today: trf("Today: sunrise {}, sunset {}", &[&time_str(&rise), &time_str(&set)]),
+            sun_today: trf(
+                "Today: sunrise {}, sunset {}",
+                &[&time_str(&rise), &time_str(&set)],
+            ),
             backend: self.backend.as_ref().map(|b| b.name()).unwrap_or_default(),
             error: self.error.clone(),
             autostart: crate::autostart::enabled(),
@@ -222,14 +238,21 @@ impl Engine {
     }
 
     fn anim_tick(&mut self) {
-        let Some((from, to, step)) = self.anim else { return };
+        let Some((from, to, step)) = self.anim else {
+            return;
+        };
         let step = step + 1;
-        self.push(interpolate_kelvin(from, to, step as f64 / ANIM_STEPS as f64), false);
+        self.push(
+            interpolate_kelvin(from, to, step as f64 / ANIM_STEPS as f64),
+            false,
+        );
         self.anim = (step < ANIM_STEPS).then_some((from, to, step));
     }
 
     fn watchdog(&mut self) {
-        let Some(b) = self.backend.as_mut() else { return };
+        let Some(b) = self.backend.as_mut() else {
+            return;
+        };
         match b.watchdog() {
             Ok(true) => self.notify(),
             Ok(false) => {}
@@ -278,8 +301,12 @@ impl Engine {
                 }
                 self.save();
             }
-            Cmd::Pause(secs) => self.paused_until = Some(Local::now() + chrono::Duration::seconds(secs as i64)),
-            Cmd::PauseUntilSunrise => self.paused_until = Some(self.params().next_sunrise(&Local::now())),
+            Cmd::Pause(secs) => {
+                self.paused_until = Some(Local::now() + chrono::Duration::seconds(secs as i64))
+            }
+            Cmd::PauseUntilSunrise => {
+                self.paused_until = Some(self.params().next_sunrise(&Local::now()))
+            }
             Cmd::Resume => self.paused_until = None,
             Cmd::Nudge(k) => {
                 self.manual_offset += k;
@@ -333,11 +360,19 @@ impl Engine {
     pub fn run(mut self, rx: Receiver<Msg>) {
         self.update(false, true);
         let schedule_every = Duration::from_secs(30);
-        let watchdog_every = Duration::from_secs(self.backend.as_ref().map(|b| b.watchdog_interval()).unwrap_or(3));
+        let watchdog_every = Duration::from_secs(
+            self.backend
+                .as_ref()
+                .map(|b| b.watchdog_interval())
+                .unwrap_or(3),
+        );
         let reload_every = Duration::from_secs(2);
         let anim_every = Duration::from_millis(800 / ANIM_STEPS as u64);
-        let (mut next_sched, mut next_wd, mut next_reload) =
-            (Instant::now() + schedule_every, Instant::now() + watchdog_every, Instant::now() + reload_every);
+        let (mut next_sched, mut next_wd, mut next_reload) = (
+            Instant::now() + schedule_every,
+            Instant::now() + watchdog_every,
+            Instant::now() + reload_every,
+        );
         let mut last_wall = SystemTime::now();
 
         loop {
@@ -365,7 +400,10 @@ impl Engine {
             }
             // A jump of the wall clock means suspend/resume: re-apply everything.
             let wall = SystemTime::now();
-            let jumped = wall.duration_since(last_wall).map(|d| d > Duration::from_secs(90)).unwrap_or(true);
+            let jumped = wall
+                .duration_since(last_wall)
+                .map(|d| d > Duration::from_secs(90))
+                .unwrap_or(true);
             last_wall = wall;
             if jumped {
                 self.update(false, true);

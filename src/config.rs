@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright © 2026 Simone Nogara (Intarmour®)
 //! Settings stored in ~/.config/tramonto/config.toml.
 
 use serde::{Deserialize, Serialize};
@@ -81,7 +83,9 @@ pub fn state_dir() -> PathBuf {
 }
 
 pub fn home() -> PathBuf {
-    std::env::var_os("HOME").map(PathBuf::from).unwrap_or_else(|| PathBuf::from("/tmp"))
+    std::env::var_os("HOME")
+        .map(PathBuf::from)
+        .unwrap_or_else(|| PathBuf::from("/tmp"))
 }
 
 pub fn path() -> PathBuf {
@@ -114,7 +118,13 @@ impl Config {
     }
 
     fn sanitized(mut self) -> Config {
-        let k = |v: f64, d: f64| if v.is_finite() { v.clamp(1200.0, 6500.0) } else { d };
+        let k = |v: f64, d: f64| {
+            if v.is_finite() {
+                v.clamp(1200.0, 6500.0)
+            } else {
+                d
+            }
+        };
         self.day_k = k(self.day_k, 6500.0);
         self.evening_k = k(self.evening_k, 3400.0);
         self.late_k = k(self.late_k, 2700.0);

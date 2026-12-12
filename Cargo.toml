@@ -3,8 +3,8 @@ name = "tramonto"
 version = "0.1.0"
 edition = "2021"
 description = "Tramonto: warm screen at sunset for Linux (f.lux alternative)"
-license-file = "LICENSE"
-authors = ["Intarmour <support@intarmour.com>"]
+license = "GPL-3.0-or-later"
+authors = ["Simone Nogara (Intarmour) <support@intarmour.com>"]
 homepage = "https://get-tramonto.app"
 publish = false
 

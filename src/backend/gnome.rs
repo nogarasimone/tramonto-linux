@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright © 2026 Simone Nogara (Intarmour®)
 //! GNOME (also Budgie, Pantheon): GNOME's Night Light driven through gsettings.
 //! Mutter does not expose gamma to other clients on Wayland, so this is the supported path.
 //! Night Light is set to "always on" (from == to, since GNOME 3.32) and Tramonto moves its
@@ -42,8 +44,9 @@ impl Gnome {
         if !has_cmd("gsettings") {
             return Err("GNOME: gsettings not found".into());
         }
-        let keys = run("gsettings", &["list-keys", SCHEMA])
-            .map_err(|_| "GNOME: Night Light settings not found (gnome-settings-daemon missing?)".to_string())?;
+        let keys = run("gsettings", &["list-keys", SCHEMA]).map_err(|_| {
+            "GNOME: Night Light settings not found (gnome-settings-daemon missing?)".to_string()
+        })?;
         if !keys.lines().any(|k| k.trim() == "night-light-temperature") {
             return Err("GNOME: this version has no Night Light".into());
         }
@@ -59,7 +62,11 @@ impl Gnome {
                 m
             }
         };
-        Ok(Gnome { original, target: None, owned: false })
+        Ok(Gnome {
+            original,
+            target: None,
+            owned: false,
+        })
     }
 
     fn take_over(&mut self) -> Result<(), String> {
@@ -90,7 +97,11 @@ impl Backend for Gnome {
     }
 
     fn apply(&mut self, kelvin: f64, force: bool) -> Result<(), String> {
-        let want = if kelvin >= 6450.0 { None } else { Some(kelvin.round().max(1700.0) as u32) };
+        let want = if kelvin >= 6450.0 {
+            None
+        } else {
+            Some(kelvin.round().max(1700.0) as u32)
+        };
         let changed = match (self.target, want) {
             (Some(a), Some(b)) => a.abs_diff(b) >= 20,
             (a, b) => a != b,
@@ -108,7 +119,9 @@ impl Backend for Gnome {
             None => !enabled,
             Some(k) => {
                 enabled
-                    && parse_u32(&get("night-light-temperature")?).map(|t| t.abs_diff(k) < 20).unwrap_or(false)
+                    && parse_u32(&get("night-light-temperature")?)
+                        .map(|t| t.abs_diff(k) < 20)
+                        .unwrap_or(false)
                     && get("night-light-schedule-automatic")? == "false"
             }
         };

@@ -1,0 +1,20 @@
+name: Feature request
+description: An idea to make Tramonto better
+labels: ["enhancement", "needs-triage"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What would you like to do?
+      description: Describe the situation and what is missing today.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: How could Tramonto help?
+  - type: input
+    id: desktop
+    attributes:
+      label: Desktop and distribution
+      placeholder: KDE Plasma 6 on Fedora 43

@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security vulnerability
+    url: mailto:security@intarmour.com
+    about: Please report security problems privately by email.
+  - name: Tramonto for Mac
+    url: https://get-tramonto.app
+    about: The Mac app is on the Mac App Store; write to support@intarmour.com for help with it.

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright © 2026 Simone Nogara (Intarmour®)
 //! Any X11 desktop (Cinnamon, MATE, Xfce, LXQt, i3…): gamma ramps per CRTC via XRandR,
 //! the same technique as on macOS: every monitor, including external ones.
 
@@ -26,7 +28,9 @@ fn linear(size: usize) -> [Vec<u16>; 3] {
 }
 
 fn scaled(base: &[u16], m: f64) -> Vec<u16> {
-    base.iter().map(|v| (*v as f64 * m).round().clamp(0.0, 65535.0) as u16).collect()
+    base.iter()
+        .map(|v| (*v as f64 * m).round().clamp(0.0, 65535.0) as u16)
+        .collect()
 }
 
 fn e<E: std::fmt::Display>(err: E) -> String {
@@ -37,11 +41,21 @@ impl X11 {
     pub fn new() -> Result<X11, String> {
         let (conn, screen) = x11rb::connect(None).map_err(e)?;
         let root = conn.setup().roots[screen].root;
-        let v = conn.randr_query_version(1, 3).map_err(e)?.reply().map_err(e)?;
+        let v = conn
+            .randr_query_version(1, 3)
+            .map_err(e)?
+            .reply()
+            .map_err(e)?;
         if v.major_version < 1 || (v.major_version == 1 && v.minor_version < 2) {
             return Err("X11: RandR 1.2 or later is needed".into());
         }
-        let x = X11 { conn, root, mult: None, written: HashMap::new(), baseline: HashMap::new() };
+        let x = X11 {
+            conn,
+            root,
+            mult: None,
+            written: HashMap::new(),
+            baseline: HashMap::new(),
+        };
         if x.crtcs()?.is_empty() {
             return Err("X11: no displays with gamma support (running under XWayland?)".into());
         }
@@ -57,7 +71,13 @@ impl X11 {
             .map_err(e)?;
         let mut out = Vec::new();
         for c in res.crtcs {
-            let size = self.conn.randr_get_crtc_gamma_size(c).map_err(e)?.reply().map_err(e)?.size as usize;
+            let size = self
+                .conn
+                .randr_get_crtc_gamma_size(c)
+                .map_err(e)?
+                .reply()
+                .map_err(e)?
+                .size as usize;
             if size > 1 {
                 out.push((c, size));
             }
@@ -69,10 +89,16 @@ impl X11 {
         if let Some(b) = self.baseline.get(&c).filter(|b| b[0].len() == size) {
             return Ok(b.clone());
         }
-        let g = self.conn.randr_get_crtc_gamma(c).map_err(e)?.reply().map_err(e)?;
+        let g = self
+            .conn
+            .randr_get_crtc_gamma(c)
+            .map_err(e)?
+            .reply()
+            .map_err(e)?;
         // A tinted curve here means a previous run did not exit cleanly: start from linear.
         let top = |v: &Vec<u16>| v.last().copied().unwrap_or(0) as f64;
-        let b = if g.red.len() != size || top(&g.red) < 1000.0 || top(&g.blue) < 0.97 * top(&g.red) {
+        let b = if g.red.len() != size || top(&g.red) < 1000.0 || top(&g.blue) < 0.97 * top(&g.red)
+        {
             linear(size)
         } else {
             [g.red, g.green, g.blue]
@@ -123,9 +149,16 @@ impl Backend for X11 {
                     dirty = true;
                     break;
                 }
-                let g = self.conn.randr_get_crtc_gamma(*c).map_err(e)?.reply().map_err(e)?;
+                let g = self
+                    .conn
+                    .randr_get_crtc_gamma(*c)
+                    .map_err(e)?
+                    .reply()
+                    .map_err(e)?;
                 let [r, gr, b] = self.expected(*c, *size, m)?;
-                let tol = |a: &[u16], b: &[u16]| a.len() == b.len() && a.iter().zip(b).all(|(x, y)| x.abs_diff(*y) <= 257);
+                let tol = |a: &[u16], b: &[u16]| {
+                    a.len() == b.len() && a.iter().zip(b).all(|(x, y)| x.abs_diff(*y) <= 257)
+                };
                 if !tol(&g.red, &r) || !tol(&g.green, &gr) || !tol(&g.blue, &b) {
                     dirty = true;
                     break;
